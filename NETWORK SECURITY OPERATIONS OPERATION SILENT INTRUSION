@@ -4,17 +4,17 @@ The attacker initially tested the application with simple SQL injection payloads
 # Tools used
 wireshark, whois
 #The following evidence were found fron this investigation  
-1.The attackers IP address is: 111.224.250.131, Source IP repeatedly initiated HTTP requests targeting the same web application
+1.The attackers IP address is: 111.224.250.131, Source IP repeatedly initiated HTTP requests targeting the same web application (attacking_IP_address.jpg)
 2.The attack originate geographical location is Approximate Coordinates (38.0414° N, 114.4786° E ) Shijiazhuang city, Hebei province, China.
-3.The first exploited script is serch.php while the endpoint is /search.php
+3.The first exploited script is serch.php while the endpoint is /search.php (script_or_endpoint_exploited.jpg)
 Applied filter: ip.src == 111.224.250.131 && http.request
 Earliest injection observed: GET /search.php?search=war'
-4.The complete URI of the first SQL injection attempt? http://worldstore.com/search.php?search=book
+4.The complete URI of the first SQL injection attempt? http://worldstore.com/search.php?search=book (url_of_the_first_SQL_injection.jpg)
 5.The attack followed a typical SQL injection methodology to  extract sensitive database information: The attacker first injected a single quote: war', then verify vulnerability by sending Boolean condition such as book' AND 1=1 , determin the column using ORDER BY until the queries succeed then extract sensitive database information using   UNION ALL SELECT ..., information_schema.tables, information_schema
 7. The hidden directory the attacker discovered and access is: http://bookworldstore.com/admin/uploads/
 Applied filter: http.response.code == 200
-Searching for /uploads/
-8.	The attacker used username=admin&password=password123%21 to gain unauthorized access
+Searching for /uploads/ (hidden_directory_discovered_by_the_attacker)
+8.	The attacker used username=admin&password=password123%21 to gain unauthorized access (credential_used_to_gain_access)
 9.	The attacker accessed the hidden directory /admin/uploads/ and attempted to execute the PHP script NVri2vhp.php. This is evidenced by the HTTP request GET /admin/uploads/NVri2vhp.php, followed by an HTTP/1.0 500 Internal Server Error response. The location, filename, and execution attempt indicate that NVri2vhp.php was the malicious script used to establish or maintain unauthorized access, although the execution failed during this request.
 ATTACKER TIMELINE
 
