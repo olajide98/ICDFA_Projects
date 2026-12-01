@@ -1,0 +1,37 @@
+##Executive Summary
+A forensic investigation was conducted on the provided PCAP file (WebInvestigation.pcap) to identify the source of a web application compromise. Analysis of the HTTP traffic revealed that the attacker, originating from IP address 111.224.250.131, targeted the web server 73.124.22.98 (Host: bookworldstore.com) using multiple SQL Injection (SQLi) attacks against the vulnerable search.php endpoint.
+The attacker initially tested the application with simple SQL injection payloads before escalating to UNION-based SQL Injection attacks that queried MySQL's information_schema metadata database. Later in the attack, the attacker discovered and accessed the hidden directory /admin/uploads/. The attacker also attempted to execute a PHP file named NVri2vhp.php located in that directory. The server returned an HTTP 500 Internal Server Error, indicating that execution was attempted but failed during that request.
+# Tools used
+wireshark, whois
+#The following evidence were found fron this investigation  
+1.The attackers IP address is: 111.224.250.131, Source IP repeatedly initiated HTTP requests targeting the same web application
+2.The attack originate geographical location is Approximate Coordinates (38.0414° N, 114.4786° E ) Shijiazhuang city, Hebei province, China.
+3.The first exploited script is serch.php while the endpoint is /search.php
+Applied filter: ip.src == 111.224.250.131 && http.request
+Earliest injection observed: GET /search.php?search=war'
+4.The complete URI of the first SQL injection attempt? http://worldstore.com/search.php?search=book
+5.The attack followed a typical SQL injection methodology to  extract sensitive database information: The attacker first injected a single quote: war', then verify vulnerability by sending Boolean condition such as book' AND 1=1 , determin the column using ORDER BY until the queries succeed then extract sensitive database information using   UNION ALL SELECT ..., information_schema.tables, information_schema
+7. The hidden directory the attacker discovered and access is: http://bookworldstore.com/admin/uploads/
+Applied filter: http.response.code == 200
+Searching for /uploads/
+8.	The attacker used username=admin&password=password123%21 to gain unauthorized access
+9.	The attacker accessed the hidden directory /admin/uploads/ and attempted to execute the PHP script NVri2vhp.php. This is evidenced by the HTTP request GET /admin/uploads/NVri2vhp.php, followed by an HTTP/1.0 500 Internal Server Error response. The location, filename, and execution attempt indicate that NVri2vhp.php was the malicious script used to establish or maintain unauthorized access, although the execution failed during this request.
+ATTACKER TIMELINE
+
+Time	Activity
+12:02:41	Attacker begins probing the search function.
+12:03:31	Initial SQL injection test using a single quote (book').
+12:03–12:07	Boolean-based SQL injection payloads (AND 1=1).
+12:07	UNION-based SQL injection begins.
+12:07	Queries against information_schema.tables observed.
+12:24:24	Attacker accesses /admin/uploads/ (HTTP 200 OK).
+12:24:28	Attacker requests /admin/uploads/NVri2vhp.php.
+12:24:28	Server responds with HTTP 500 Internal Server Error.
+12:26:28	Attacker accesses /admin/uploads/ again.
+
+DEFENSIVE RECOMMENDATIONS
+1.	Validate all user input to reject malicious characters before processing.
+2.	Replace dynamic SQL with prepared statements
+3.	Deploy a Web Application Firewall capable of detecting: SQL Injection, XSS , Directory Traversal , File Upload Attacks
+4.	Secure file uploads like disabling execution inside upload directories and block PHP uploads.
+
